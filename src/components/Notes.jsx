@@ -87,9 +87,21 @@ function Notes() {
     }
   }
 
-  const handleDelete = useCallback((noteId) => {
-    setNotes(notes.filter((note) => note.id !== noteId))
-  }, [notes])
+  const handleDelete = useCallback(async (noteId) => {
+    try {
+      const res = await fetch(API_URL + '/notes/' + noteId, {
+        method: 'DELETE',
+      })
+      if (!res.ok) {
+        throw new Error('The server answered ' + res.status)
+      }
+      setNotes((currentNotes) =>
+        currentNotes.filter((note) => note.id !== noteId),
+      )
+    } catch (err) {
+      setError(err.message)
+    }
+  }, [])
 
    return (
     <div className="grid min-h-screen grid-cols-[420px_1fr]">
